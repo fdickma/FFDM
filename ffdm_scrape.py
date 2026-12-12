@@ -108,7 +108,7 @@ def get_ARD_data(a_type, a_id):
     if a_type == "CRP" and len(a_id) < 5:
         extract = r" | grep -E -m1 '([[:digit:]]{0,3}\.)?([[:digit:]]"\
         +r"{0,3}\.)?[[:digit:]]{1,3},[[:digit:]]{2}' | grep -o [0-9.,]*$"
-    if a_type == "FND" or a_type == "ETF" or a_type == "STK":
+    if a_type == "FND" or a_type == "ETF" or a_type == "STK" or a_type == "BND":
         extract = r" | grep -E -m1 '([[:digit:]]{0,3}\.)?([[:digit:]]"\
         +r"{0,3}\.)?[[:digit:]]{1,3},[[:digit:]]{2}' | grep -o [0-9.,]*$"
     if extract != "":
@@ -257,7 +257,9 @@ def assetDataScraping(asset, old_price):
         return_price = retrieveWebData(get_Com_data(a_type, a_id))
     if return_price <= 0:
         if (refAvailable[2] == True):
-            return_price = retrieveWebData(get_Ref2_data(a_type, a_id, refNet1))
+            if a_type=='COM':
+                a_id = refNet1
+            return_price = retrieveWebData(get_ARD_data(a_type, a_id))
         if (old_price > 0):
             if (abs(old_price-return_price)/old_price > 0.9) and (return_price > 0):
                 print("Major difference to old price (first try)")
@@ -265,7 +267,7 @@ def assetDataScraping(asset, old_price):
         if return_price <= 0:
             print("first service failed...")
             if (refAvailable[1] == True):
-                return_price = retrieveWebData(get_ARD_data(a_type, a_id))
+                return_price = retrieveWebData(get_Ref2_data(a_type, a_id, refNet1))
         if (old_price > 0):
             if (abs(old_price-return_price)/old_price > 0.9) and (return_price > 0):
                 print("Major difference to old price (second try)")

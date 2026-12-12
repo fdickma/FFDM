@@ -61,7 +61,7 @@ def retrieve_indices(current_file):
         print("Retrieving web indices...")
         url = 'https://de.marketscreener.com/boerse/indizes/'
         header = {
-            'User-Agent': 'Mozilla/5.0 (Windows; U; Windows NT 6.1) AppleWebKit/534.23.7 (KHTML, like Gecko) Version/4.0.5 Safari/534.23.7',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.85 Safari/537.36',
         }
         # Get HTML Content
         proxies = { 'http': "http://174.137.134.182:2999",
