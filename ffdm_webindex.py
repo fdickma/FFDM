@@ -11,6 +11,8 @@ import pandas as pd
 from datetime import datetime
 from datetime import date
 from datetime import timedelta
+from pathlib import Path
+import ffdm_lib as fl
 
 def clean_text(text):
     cleaned = re.sub(r'[^a-zA-Z0-9.,\s]', '', text)
@@ -59,30 +61,91 @@ def retrieve_indices(current_file):
     if update_required:
 
         print("Retrieving web indices...")
-        url = 'https://de.marketscreener.com/boerse/indizes/'
+        url = 'https://www.tagesschau.de/wirtschaft/boersenkurse/us78378x1072-204422784/'
         header = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.85 Safari/537.36',
         }
-        # Get HTML Content
-        proxies = { 'http': "http://174.137.134.182:2999",
-                'https': "http://174.137.134.182:2999"}
-
-        proxy = "128.140.113.110:8080"
-        proxy = "154.197.75.25:80"
-
-        proxies = { 'http': proxy,
-                'https': proxy}
-
-        #r = requests.get(url, headers=header, proxies=proxies)
 
         session = requests.Session()
         r = session.get(url, headers=header, timeout=10)
 
+        entries = [["DOW", "https://www.tagesschau.de/wirtschaft/boersenkurse/us2605661048-204422781/"],
+                ["S&P", "https://www.tagesschau.de/wirtschaft/boersenkurse/us78378x1072-204422784/"],
+                ["NASDAQ", "https://www.tagesschau.de/wirtschaft/boersenkurse/us6311011026-204423262/"],
+                ["DAX", "https://www.tagesschau.de/wirtschaft/boersenkurse/dax-index-846900/"],
+                ["TECDAX", "https://www.tagesschau.de/wirtschaft/boersenkurse/tecdax-index-720327/"],
+                ["SMI", "https://www.tagesschau.de/wirtschaft/boersenkurse/ch0009980894-204422785/"]]
+
+        indices_list = []
+
+        Path.touch(current_file, exist_ok=True)
+        ind_date = get_filedate(current_file)
+
+        for entry in entries:
+            webheader = "'User-Agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:127.0) Gecko/20100101 Firefox/122.0'"
+            Browser = "w3m -header " + webheader + " -no-cookie -dump "
+            proc = subprocess.Popen(Browser + entry[1], shell=True, text=True,\
+                                    stdout=subprocess.PIPE)
+            try:
+                outs, errs = proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                outs, errs = proc.communicate()
+            if outs == None:
+                return 0
+            # In case of no input set the input to 0
+            try:
+                temp_number = str(re.findall(r'([\d,\.]+.*PKT)',outs)[0])
+            except:
+                temp_number = "0"
+            temp_number = str(re.findall(r'([\d,\.]+)',temp_number)[0])
+            #print("Input:", temp_number)
+
+            val = 0
+
+            # Define RegEx check for EU and US financial numbers
+            us_number = re.compile(r'\d{1,3}(,\d{3})+(\.\d{1,4})')
+            eu_number = re.compile(r'\d{1,3}(.\d{3})+(\,\d{1,4})')
+            us_test = us_number.match(temp_number)
+            eu_test = eu_number.match(temp_number)
+            # Check if the given number is of US, EU or other format
+            if us_test:
+                print("US-Number:", us_test.group(0))
+                clean = us_test.group(0).replace(',', '').rstrip('\n')
+            elif eu_test:
+                print("EU-Number:", eu_test.group(0))
+                clean = eu_test.group(0).replace('.', '').replace(',', '.').rstrip('\n')
+            else:
+                clean = outs.replace('.', '').replace(',', '.').rstrip('\n')
+            # Common cleaning of the financial number
+            clean = clean.lstrip()
+            # Check the string number for a two digit floating value
+            p1 = re.compile(r'[A-Z]|[a-z]([\d]+\.\d{1,4})')
+            m1 = p1.match(clean)
+            # If the string contains a floating value after a single character
+            # return it as float value
+            if m1:
+                val = m1.group(1)
+            # Filter a float value with 2 to 4 decimals
+            p2 = re.compile(r'([\d]+\.\d{1,4})')
+            m2 = p2.match(clean)
+            if m2:
+                # Use the library function to convert the value
+                val = fl.check_float(m2.group(1))
+
+            indices_list.append([entry[0], val, ind_date])
+
+        print("Indices:", indices_list)
+
+        return pd.DataFrame(indices_list, columns=["ind_title", "ind_num", "ind_date"])
+
+
         #html = urllib.request.urlopen(url, context=ctx).read()
 
         #soup = bs(html, 'html.parser')
-        print("Status", r.status_code)
-        if r.status_code == 200:
+
+        #print("Status", r.status_code)
+        #if r.status_code == 200:
             #soup = bs(r.content, 'html.parser')
             #print(soup)
 
@@ -97,8 +160,8 @@ def retrieve_indices(current_file):
             #    proc.kill()
             #    outs, errs = proc.communicate()
 
-            with open(current_file, "w") as file:
-                    file.write(str(r.content).replace('\\n', ''))
+        #    with open(current_file, "w") as file:
+        #            file.write(str(r.content).replace('\\n', ''))
 
         return True
 
@@ -228,12 +291,10 @@ def get_indices():
     weekday_num = date.today().weekday()
     
     if weekday_num < 5 or len(last_update) < 1:
-        new = retrieve_indices(current_file)
+        current_ind = retrieve_indices(current_file)
+        new = True
     else:
         new = False
-
-    #current_ind = convert_indices(current_file, get_filedate(current_file))
-    current_ind = convert_indices_bs(current_file, get_filedate(current_file))
 
     if new == True:
         if os.path.exists(datafile):
