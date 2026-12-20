@@ -60,6 +60,7 @@
         <th>Year</th>
         <th>Tot.Inc.</th>
         <th>Income</th>
+        <th>Inv.Inc.</th>
         <th>Spend</th>
         <th>Invest</th>
         <th>Saving</th>
@@ -82,6 +83,13 @@
                 <span>
                     <b>{{ format_dec(month['Income']) }}</b>
                 </span>
+            </td>
+            {% if month['InvIncome'] >= 0: %}
+                <td align="right">
+            {% else %}
+                <td align="right" class="row-danger">
+            {% endif %}
+                <span><b>{{ format_dec(month['InvIncome']) }}</b></span>
             </td>
             <td align="right">
                 <span>
@@ -287,6 +295,7 @@
         <th>Year</th>
         <th>Tot.Inc.</th>
         <th>Income</th>
+        <th>Inv.Inc.</th>
         <th>Div.</th>
         <th>Int.</th>
         <th>Rent</th>
@@ -321,6 +330,13 @@
             <td align="right" class="row-danger">
             {% endif %}
             <span><b>{{ format_dec(year['Income']) }}</b></span>
+            </td>
+            {% if year['InvestIncome'] >= 0: %}
+            <td align="right">
+            {% else %}
+            <td align="right" class="row-danger">
+            {% endif %}
+            <span><b>{{ format_dec(year['InvestIncome']) }}</b></span>
             </td>
             {% if year['Dividend'] >= 0: %}
             <td align="right">

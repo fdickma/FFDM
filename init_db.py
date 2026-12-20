@@ -610,6 +610,8 @@ if __name__ == '__main__':
 
     yearDF['TotalIncome'] = yearDF['Income'] + yearDF['Dividend'] + yearDF['Interest'] \
                             + yearDF['Rent'] + yearDF['Sales']
+    yearDF['InvestIncome'] = yearDF['Dividend'] + yearDF['Interest'] \
+                            + yearDF['Rent'] + yearDF['Sales']
     yearDF['Invest'] = (yearDF['Stock'] * (-1)) + (yearDF['Metal'] * (-1))
     yearDF['Saving'] = yearDF['Cashflow'] + yearDF['Invest']
     yearDF['Spending'] = yearDF['TotalIncome'] - yearDF['Saving']
@@ -632,6 +634,7 @@ if __name__ == '__main__':
                             yearDF['Metal'].loc[yearDF.index[-1]] / current_month * 12, \
                             yearDF['Sales'].loc[yearDF.index[-1]] / current_month * 12, \
                             yearDF['TotalIncome'].loc[yearDF.index[-1]] / paymonths * 12, \
+                            yearDF['InvestIncome'].loc[yearDF.index[-1]] / paymonths * 12, \
                             yearDF['Invest'].loc[yearDF.index[-1]] / current_month * 12, \
                             yearDF['Saving'].loc[yearDF.index[-1]] / current_month * 12, \
                             yearDF['Spending'].loc[yearDF.index[-1]] / current_month * 12, \
@@ -664,6 +667,7 @@ if __name__ == '__main__':
                             cumyearDF['Metal'].loc[cumyearDF.index[-1]] + (yearDF['Metal'].loc[yearDF.index[-1]] / paymonths * (cumyear_months)), \
                             cumyearDF['Sales'].loc[cumyearDF.index[-1]] + (yearDF['Sales'].loc[yearDF.index[-1]] / paymonths * (cumyear_months)), \
                             cumyearDF['TotalIncome'].loc[cumyearDF.index[-1]] + (yearDF['TotalIncome'].loc[yearDF.index[-1]] / (cumyear_months)), \
+                            cumyearDF['InvestIncome'].loc[cumyearDF.index[-1]] + (yearDF['InvestIncome'].loc[yearDF.index[-1]] / (cumyear_months)), \
                             cumyearDF['Invest'].loc[cumyearDF.index[-1]] + (yearDF['Invest'].loc[yearDF.index[-1]] / paymonths * (cumyear_months)), \
                             cumyearDF['Saving'].loc[cumyearDF.index[-1]] + (yearDF['Saving'].loc[yearDF.index[-1]] / paymonths * (cumyear_months)), \
                             cumyearDF['Spending'].loc[cumyearDF.index[-1]] + (yearDF['Spending'].loc[yearDF.index[-1]] / paymonths * (cumyear_months)), \
@@ -680,6 +684,8 @@ if __name__ == '__main__':
     monthDF['Year'] = tmpDF['Year']
     monthDF['TotIncome'] = np.where(yearDF['PayMonths']>0,\
                         yearDF['TotalIncome'] / yearDF['PayMonths'], 0)
+    monthDF['InvIncome'] = np.where(yearDF['PayMonths']>0,\
+                        yearDF['InvestIncome'] / yearDF['PayMonths'], 0)
     monthDF['Income'] = np.where(yearDF['PayMonths']>0,\
                         yearDF['Income'] / yearDF['PayMonths'], 0)
     monthDF['Spend'] = np.where(yearDF['Months']>0,\
