@@ -299,7 +299,11 @@ def get_indices():
     if new == True:
         if os.path.exists(datafile):
             indDF = pd.read_csv(datafile, sep=';')
-            indDF = pd.concat([indDF, current_ind])
+            try:
+                if len(current_ind) > 0:
+                    indDF = pd.concat([indDF, current_ind])
+            except:
+                pass
             indDF.to_csv(datafile, sep=';', index=False) 
         else:
             indDF = current_ind

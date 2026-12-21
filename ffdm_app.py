@@ -1141,6 +1141,7 @@ def indices():
     ffdm_ver = fl.ffdm_version(myDir=baseDir)
     fng = 0
     fngf = ""
+    fngavg = 0
     failedText = "Error in retrieving indices..."
 
     if current_user.is_authenticated == False:
@@ -1171,8 +1172,10 @@ def indices():
             return render_template('indices.html', fng=fng, fngf=fngf, fngavg=fngavg, \
                 idcDF=indicesDF, failedText=failedText, serverName=serverName, ver=ffdm_ver)
         except:
+
             return render_template('indices.html', fng=fng, fngf=fngf, fngavg=fngavg, \
                             idcDF=indicesDF, serverName=serverName, ver=ffdm_ver)
+
     return render_template('indices.html', fng=fng, fngf=fngf, fngavg=fngavg, \
                             idcDF=indicesDF, serverName=serverName, ver=ffdm_ver)
 
