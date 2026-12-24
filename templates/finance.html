@@ -118,7 +118,8 @@
     <div class="top_column">
     <table class="table fintab_top">
     <tr>
-        <th>Tot. Perf.</th>
+        <th>Tot.Sav.Rate</th>
+        <th>Tot.Perf.</th>
         <th>&#x00D8;Total(Y)</th>
         <th>&#x00D8;Depot(Y)</th>
         <th>Div. Perf.</th>
@@ -129,6 +130,14 @@
     {% else %}
         <tr class="row-danger">
     {% endif %}
+        {% if p_kpi['AverageSavingRate'] >= 0: %}
+            <td align="center">
+        {% else %}
+            <td align="center" class="row-danger">
+        {% endif %}
+            <span  class="kpi">
+            <b>{{ format_number(p_kpi['AverageSavingRate']) }}%</b></span>
+            </td>
         {% if p_kpi['TotalPerformance'] >= 0: %}
             <td align="center">
         {% else %}

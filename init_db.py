@@ -864,7 +864,7 @@ if __name__ == '__main__':
     print('Generate: Performance')
     perfDF = pd.DataFrame(columns=['TotalEarnings','CoreEarnings','TotalInvest',\
         'BTCInvest','BTCEarn','TotalPerformance','AverageInvest','AveragePerformance',\
-        'DividendPerformance'])
+        'DividendPerformance','AverageSavingRate'])
     if len(depotviewDF) > 0:
         perfDF['TotalEarnings'] = [depotviewDF['Earn'].sum() + depotviewDF['Dividend'].sum()]
         perfDF['CoreEarnings'] = [depotviewDF['Earn'].sum()]
@@ -876,6 +876,7 @@ if __name__ == '__main__':
         perfDF['AveragePerformance'] = (perfDF['TotalEarnings'] / perfDF['AverageInvest'])
         perfDF['DividendPerformance'] = (yearDF['Dividend'].sum() / \
                                 perfDF['TotalInvest']) * 100
+        perfDF['AverageSavingRate'] = (yearDF['SavingRate'].mean())
 
     # Number of days of current year
     datenow = datetime.date.today()
